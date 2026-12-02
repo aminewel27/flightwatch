@@ -1,0 +1,5 @@
+# Copy this file to local.properties (same folder) and fill in your real key.
+# local.properties is gitignored, so your key never gets committed.
+
+sdk.dir=/path/to/your/Android/sdk
+AVIATIONSTACK_API_KEY=your_real_key_here
