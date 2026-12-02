@@ -17,7 +17,7 @@ class FlightStatusWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        val repo = FlightRepository(AppDatabase.get(applicationContext))
+        val repo = FlightRepository(applicationContext, AppDatabase.get(applicationContext))
         val active = repo.getActiveOnce()
         if (active.isEmpty()) return Result.success()
 

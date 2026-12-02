@@ -3,6 +3,7 @@ package com.flightwatch.app.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.flightwatch.app.data.local.ApiKeyStore
 import com.flightwatch.app.data.local.AppDatabase
 import com.flightwatch.app.data.local.FlightEntity
 import com.flightwatch.app.data.remote.StateVector
@@ -15,7 +16,7 @@ import kotlinx.coroutines.launch
 
 class FlightViewModel(app: Application) : AndroidViewModel(app) {
 
-    private val repo = FlightRepository(AppDatabase.get(app))
+    private val repo = FlightRepository(app, AppDatabase.get(app))
 
     val activeFlights: StateFlow<List<FlightEntity>> =
         repo.observeActiveFlights().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -65,6 +66,14 @@ class FlightViewModel(app: Application) : AndroidViewModel(app) {
 
     fun clearError() {
         _trackError.value = null
+    }
+
+    fun hasApiKey(): Boolean = repo.hasApiKey()
+
+    fun currentApiKey(): String = ApiKeyStore.get(getApplication())
+
+    fun saveApiKey(key: String) {
+        ApiKeyStore.save(getApplication(), key)
     }
 }
 

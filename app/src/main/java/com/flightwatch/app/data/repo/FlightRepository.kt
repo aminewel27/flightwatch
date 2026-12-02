@@ -1,6 +1,7 @@
 package com.flightwatch.app.data.repo
 
-import com.flightwatch.app.BuildConfig
+import android.content.Context
+import com.flightwatch.app.data.local.ApiKeyStore
 import com.flightwatch.app.data.local.AppDatabase
 import com.flightwatch.app.data.local.FlightEntity
 import com.flightwatch.app.data.remote.FlightData
@@ -15,18 +16,24 @@ import java.time.format.DateTimeParseException
  * Single source of truth for flight data: talks to AviationStack for status/schedule,
  * to OpenSky for live position, and persists everything tracked (and its history) in Room.
  */
-class FlightRepository(private val db: AppDatabase) {
+class FlightRepository(private val appContext: Context, private val db: AppDatabase) {
 
     private val dao = db.flightDao()
 
     fun observeActiveFlights(): Flow<List<FlightEntity>> = dao.observeActive()
     fun observeHistory(): Flow<List<FlightEntity>> = dao.observeHistory()
 
+    fun hasApiKey(): Boolean = ApiKeyStore.isSet(appContext)
+
     /** Looks up a flight by IATA number (e.g. "AZ1234") and starts tracking it locally. */
     suspend fun trackFlight(flightIata: String, flightDate: String): Result<FlightEntity> {
+        val apiKey = ApiKeyStore.get(appContext)
+        if (apiKey.isBlank()) {
+            return Result.failure(IllegalStateException("Imposta prima la tua chiave AviationStack nelle Impostazioni"))
+        }
         return try {
             val response = NetworkModule.aviationStackApi.getFlightByNumber(
-                accessKey = BuildConfig.AVIATIONSTACK_API_KEY,
+                accessKey = apiKey,
                 flightIata = flightIata.uppercase()
             )
             val match = response.data?.firstOrNull()
@@ -42,8 +49,10 @@ class FlightRepository(private val db: AppDatabase) {
 
     /** Re-fetches status for one tracked flight, updates it, and returns what (if anything) changed. */
     suspend fun refreshFlight(flight: FlightEntity): FlightChange? {
+        val apiKey = ApiKeyStore.get(appContext)
+        if (apiKey.isBlank()) return null
         val response = NetworkModule.aviationStackApi.getFlightByNumber(
-            accessKey = BuildConfig.AVIATIONSTACK_API_KEY,
+            accessKey = apiKey,
             flightIata = flight.flightIata
         )
         val fresh = response.data?.firstOrNull() ?: return null

@@ -18,6 +18,7 @@ import com.flightwatch.app.ui.screens.AddFlightScreen
 import com.flightwatch.app.ui.screens.FlightDetailScreen
 import com.flightwatch.app.ui.screens.HistoryScreen
 import com.flightwatch.app.ui.screens.HomeScreen
+import com.flightwatch.app.ui.screens.SettingsScreen
 import com.flightwatch.app.ui.theme.FlightWatchTheme
 
 class MainActivity : ComponentActivity() {
@@ -46,14 +47,24 @@ class MainActivity : ComponentActivity() {
 fun FlightWatchNavHost(viewModel: FlightViewModel) {
     val navController = rememberNavController()
 
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (!viewModel.hasApiKey()) {
+            navController.navigate("settings")
+        }
+    }
+
     NavHost(navController = navController, startDestination = "home") {
         composable("home") {
             HomeScreen(
                 viewModel = viewModel,
                 onAddFlight = { navController.navigate("add") },
                 onOpenFlight = { id -> navController.navigate("detail/$id") },
-                onOpenHistory = { navController.navigate("history") }
+                onOpenHistory = { navController.navigate("history") },
+                onOpenSettings = { navController.navigate("settings") }
             )
+        }
+        composable("settings") {
+            SettingsScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
         }
         composable("add") {
             AddFlightScreen(

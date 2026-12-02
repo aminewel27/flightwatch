@@ -1,0 +1,45 @@
+name: Build APK
+
+# Builds a debug APK on every push to main and publishes it as a GitHub Release,
+# so it can be downloaded and installed on a phone without installing Android Studio.
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk FlightWatch.apk
+
+      - name: Publish release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-build
+          name: "FlightWatch — ultima build"
+          body: |
+            APK generato automaticamente dall'ultimo codice su `main`.
+            Scarica `FlightWatch.apk` da questa pagina e installalo sul telefono
+            (serve consentire "Installa app sconosciute" per il browser/app usata per aprirlo).
+          files: FlightWatch.apk
+          prerelease: true
+          # Keep overwriting the same "latest-build" release/tag instead of piling up new ones.
+          fail_on_unmatched_files: true
