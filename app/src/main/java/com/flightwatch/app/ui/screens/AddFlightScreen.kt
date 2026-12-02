@@ -1,6 +1,9 @@
 package com.flightwatch.app.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -27,7 +30,7 @@ fun AddFlightScreen(viewModel: FlightViewModel, onDone: () -> Unit, onBack: () -
                 title = { Text("Traccia un volo") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(androidx.compose.material.icons.Icons.Filled.ArrowBack, contentDescription = "Indietro")
+                        Icon(Icons.Filled.ArrowBack, contentDescription = "Indietro")
                     }
                 }
             )
